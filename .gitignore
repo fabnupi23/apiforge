@@ -10,8 +10,8 @@ src/generated/
 !.env.example
 
 # Uploaded files (runtime data)
-storage/
-uploads/
+/storage/
+/uploads/
 
 # Logs & OS / IDE files
 *.log
