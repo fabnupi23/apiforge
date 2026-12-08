@@ -1,0 +1,46 @@
+# Local stack: PostgreSQL, a one-shot migration job and the API.
+# Secrets come from the shell or `.env` (see .env.example); none are hard-coded.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: apiforge
+      POSTGRES_USER: apiforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apiforge -d apiforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      target: build
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://apiforge:${POSTGRES_PASSWORD}@db:5432/apiforge
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://apiforge:${POSTGRES_PASSWORD}@db:5432/apiforge
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-10485760}
+    volumes:
+      - uploads:/data/storage
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  uploads:
