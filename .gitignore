@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+src/generated/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded files (runtime data)
+storage/
+uploads/
+
+# Logs & OS / IDE files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
